@@ -1,7 +1,7 @@
 import { Item } from "@/components/ui/item";
 import { GroceryAction, GroceryItemType } from "@/types/grocery";
 
-export function GroceryReducer(
+export function groceryReducer(
     state: GroceryItemType[],
     action: GroceryAction
 ): GroceryItemType[] {
@@ -24,14 +24,14 @@ export function GroceryReducer(
                 : item
             )
 
-        case "toggleEditing":
+        case "toggleEdit":
             return state.map(item => item.id === action.id
                 ? { ...item, isEditing: !item.isEditing }
                 : item
             )
         case "updateName":
             return state.map(item => item.id === action.id
-                ? { ...item, name: item.name }
+                ? { ...item, name: action.name }
                 : item
             )
         case "reset":

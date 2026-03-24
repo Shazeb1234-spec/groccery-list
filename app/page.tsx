@@ -1,12 +1,16 @@
 'use client'
+import { GroceryRow } from "@/components/groceries/grocery-item";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldGroup } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Item, ItemActions, ItemContent } from "@/components/ui/item";
 import { Label } from "@/components/ui/label";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { groceryReducer } from "@/reducers/grocery-reducer";
 import { CheckCheckIcon, DeleteIcon, EditIcon, PlusIcon, RefreshCwIcon, Trash2Icon } from "lucide-react";
-import { useState } from "react";
+import { motion } from "motion/react";
+import { useReducer, useState } from "react";
 
 interface GrocceryItemType {
     id: number,
@@ -18,25 +22,13 @@ export default function Page() {
     const [newItem, setNewItem] = useState("")
 
 
-    const [groceries, setGroceries] = useState<GrocceryItemType[]>([
-        { id: 1, name: "Rice" },
-        { id: 2, name: "Milk" },
-        { id: 3, name: "Bread" },
-    ]) 
+    const [groceries, dispatch] = useReducer(groceryReducer, []);
 
-    const GrocceryItem = (({item}:{item:GrocceryItemType}) => {
-        return (
-            <Item variant={"outline"}>
-                <ItemContent>
-                    <Label>{item.name}</Label>
-                </ItemContent>
-                <ItemActions>
-                    <Button variant={"outline"}><EditIcon />Edit</Button>
-                    <Button variant={"destructive"}><Trash2Icon />Delete</Button>
-                </ItemActions>
-            </Item>
-        )
-    });
+    const addItem = () => {
+        if (!newItem.trim()) return;
+        dispatch({ type: "add", name: newItem })
+        setNewItem("")
+    }
 
     return (
         <div className="flex flex-col gap-4 justify-center items-center h-screen">
@@ -48,29 +40,67 @@ export default function Page() {
                 <CardContent>
                     <Item>
                         <ItemContent>
-                            <Input value={newItem} onChange={(e)=> {setNewItem(e.target.value)}} placeholder="Enter your item..."></Input>
+                            <Input value={newItem} onChange={(e) => { setNewItem(e.target.value) }} placeholder="Enter your item..."></Input>
                         </ItemContent>
                         <ItemActions>
-                            <Button onClick={() => {
-                                if (newItem.trim() !== "") {
-                                    setGroceries([
-                                        ...groceries,{id:groceries.length+1,name:newItem}
-                                    ])
-                                }
-                            }}><PlusIcon />   Add</Button>
+                            <motion.button
+                                whileTap={{ scale: 1.2 }}
+                                transition={{ type: "spring", stiffness: 300 }}
+                                style={{
+                                    padding: "10px 20px",
+                                    fontSize: "16px",
+                                    cursor: "pointer"
+                                }}
+                            >
+                                <Button onClick={() => {
+                                    addItem(
+                                    )
+                                }}><PlusIcon />   Add</Button>
+                            </motion.button>
+
                         </ItemActions>
                     </Item>
-                    <div>
-                        { groceries.map( (item) =>
-                        <GrocceryItem item={item} key={item.id} />
+                    <ScrollArea className="h-[200px] rounded-md border p-4">
+                        {groceries.map((item) =>
+                            <GroceryRow key={item.id} item={item} dispatch={dispatch} />
                         )}
-                    </div>
+                    </ScrollArea>
                 </CardContent>
                 <CardFooter className="grid grid-cols-2 gap-4">
-                    <Button variant={"destructive"} className="w-full"><RefreshCwIcon />Reset</Button>
-                    <Button className="w-full"><CheckCheckIcon />Clear Completed</Button>
+                    <motion.button
+                        whileTap={{ scale: 1.2 }}
+                        transition={{ type: "spring", stiffness: 300 }}
+                        style={{
+                            padding: "10px 20px",
+                            fontSize: "16px",
+                            cursor: "pointer"
+                        }}
+                    >
+                        <Button variant={"destructive"} className="w-full" onClick={() => {
+                            dispatch({ type: "reset" })
+                        }}><RefreshCwIcon />Reset</Button>
+                    </motion.button>
+
+                    <motion.button
+                    onClick={() => {
+                            dispatch({ type: "clearCompleted" })
+                        }}
+                        whileTap={{ scale: 1.2 }}
+                        transition={{ type: "spring", stiffness: 300 }}
+                        style={{
+                            padding: "10px 20px",
+                            fontSize: "16px",
+                            cursor: "pointer"
+                        }}
+                    >
+                        <Button className="w-full" onClick={() => {
+                            dispatch({ type: "clearCompleted" })
+                        }}> <CheckCheckIcon />Clear Completed</Button>
+                    </motion.button>
+
+
                 </CardFooter>
             </Card>
-        </div>
+        </div >
     )
 }

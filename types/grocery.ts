@@ -11,7 +11,7 @@ export type GroceryAction =
     | { type: "add", name: string}
     | { type: "delete", id: number}
     | { type: "toggleComplete", id: number}
-    | { type: "toggleEditing", id: number}
+    | { type: "toggleEdit", id: number}
     | { type: "updateName", id: number, name: string }
     | { type: "reset"}
     | { type: "clearCompleted"}
